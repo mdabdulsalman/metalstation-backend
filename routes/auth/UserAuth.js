@@ -1,0 +1,162 @@
+const router = require('express').Router();
+const bcrypt = require('bcryptjs');
+const { body, validationResult } = require('express-validator');
+const jwt = require('jsonwebtoken'); 
+const nodemailer = require('nodemailer'); 
+
+
+const FetchUser = require('../../middlewares/FetchUser');
+
+
+const config = require('../../config/config');
+const JWT_SECRET = config.jwt.jwtsecret
+
+// importing model
+const User = require('../../models/User'); 
+// const TempUser = require('../../models/TempUser'); // email verification purpose 
+
+// 1.Register a user
+// validation , try catch , hashing , jsonwebtoken 
+router.post('/register', 
+[
+    body('email', 'Invalid Email').isEmail(),
+    body('password', 'Password must be atleast 3 characters').isLength({ min: 3 })
+],
+async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+        return res.status(401).json({ success:false , msg: "Email or Password Error" })
+    }
+
+    //checking if user exists 
+    let user = await User.findOne({email:req.body.email}); 
+    if(user){
+        return res.status(400).json({success:false , msg:"User Already Exists With This Email"})
+    }
+
+    // hashing the password 
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(req.body.password , salt) 
+
+    try {
+        let min = 100000; 
+        let max = 999999; 
+        let randomNumber = Math.floor(Math.random() * (max - min) ) + min; 
+        // trying to save the user 
+        user = new User({
+            email:req.body.email,
+            password:hashedPassword,
+            phone:req.body.phone,
+            name:req.body.name,
+            emailVerified:false,
+            subscribed:false,
+            otp: randomNumber 
+        })
+        let newUser = await user.save(); 
+        // creating authtoken and sending the token 
+        const data = {
+            user:{
+                id:newUser.id
+            }
+        }
+
+        // sending otp via email 
+        const transporter = nodemailer.createTransport({
+            service: 'gmail',
+            auth: {
+                user: config.email.id,
+                pass: config.email.app_password  
+            }
+        });
+        console.log(user.email)
+        let info = await transporter.sendMail({
+            from: config.email.id,
+            to: user.email,
+            subject:"Welcome to Metal-Station!!",
+            text:
+`We are Happy to see you at Metal-Station.
+Your OTP is : ${user.otp}
+Kindly do not share with anybody!`
+          }, function (error, info) {
+              if (error) {
+                  console.log(error.message)
+                  res.status(400).json({success:false,msg:"We coudn't send you email!",error:error.message})
+                } else {
+                //   console.log('Mail Sent')
+                // res.status(200).json({success:true,msg:"Email Sent Successfully"}); 
+                // sending authtoken if user email is valid 
+                const authToken = jwt.sign(data,JWT_SECRET); 
+                console.log('Email Sent'); 
+                res.status(200).json({success:true,authToken:authToken});
+              }
+          });
+
+
+    } catch (error) {
+        console.log(error.message);
+        res.status(500).json({success:false,msg:'Internal Server Error'});
+    }
+})
+
+
+// email verification
+router.post('/verify',
+[
+    body('email','Invalid Email').isEmail(),
+],
+async(req,res)=>{
+
+    try {
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(401).json({ success:false , msg: "Invalid Email" })
+        }
+    
+        //checking if user exists 
+        let VerificationUser = await User.findOneAndUpdate({email:req.body.email}); 
+        if(!VerificationUser){
+            return res.status(400).json({success:false , msg:"User Doesn't Exists With This Email"})
+        }
+
+        // validating (if otp is matched)
+        if(VerificationUser.otp===req.body.otp){
+            VerificationUser.emailVerified = true; 
+            VerificationUser.subscribed=true 
+            // updating the password 
+            // hashing the password 
+            if(req.body.password){
+                const salt = await bcrypt.genSalt(10);
+                const hashedPassword = await bcrypt.hash(req.body.password , salt) 
+                VerificationUser.password = hashedPassword
+            }
+            VerificationUser.otp=null 
+            // creating authtoken and sending the token 
+            const data = {
+                user:{
+                    id:VerificationUser.id
+                }
+            }
+            
+            let newuser = await VerificationUser.save(); 
+            const authToken = jwt.sign(data,JWT_SECRET); 
+            res.status(200).json({success:true,authToken:authToken});
+        }
+        else{
+            // if otp is not matched 
+            return res.status(401).json({ success:false , msg: "OTP Doesn't Matched" })
+        }
+
+    } catch (error) {
+        console.log(error.message);
+        res.status(500).json({success:false,msg:'Internal Server Error'});
+    }
+
+})
+
+
+
+})
+
+
+
+module.exports = router; 
