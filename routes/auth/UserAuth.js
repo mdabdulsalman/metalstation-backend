@@ -155,6 +155,48 @@ async(req,res)=>{
 
 
 
+// 2.Login a user 
+router.post('/login', 
+[
+    body('email', 'Invalid Email').isEmail(),
+    body('password', 'Password must be atleast 3 characters').isLength({ min: 3 })
+],
+async (req, res) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+        return res.status(401).json({ success:false , msg: "Email or Password Error" })
+    }
+    let success = false ; 
+    
+    try {
+        //checking if user exists 
+        let user = await User.findOne({email:req.body.email}); 
+        if(!user){
+            return res.status(400).json({success:false , msg:"User Doesn't Exists With This Email"})
+        }
+        let comparePassword = await bcrypt.compare(req.body.password,user.password); 
+        if (!comparePassword) {
+            return res.status(401).json({ success, msg: "Email or Password Error" })
+        }
+        
+        const data = {
+            user: {
+                id: user.id
+            }
+        }
+        const authToken = jwt.sign(data, JWT_SECRET)
+        success = true
+        res.status(200).json({ success, authToken });
+        
+    } catch (error) {
+        console.log(error.message);
+        res.status(500).json({success:false,msg:'Internal Server Error'});
+    }
+})
+
+
+
+
 })
 
 
