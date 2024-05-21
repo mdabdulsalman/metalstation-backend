@@ -197,6 +197,29 @@ async (req, res) => {
 
 
 
+// user info edit option :: protected for user (own account can be edited not other's)
+router.put('/edit', FetchUser ,
+async (req,res)=>{
+    
+    try {
+        const user = await User.findById(req.user.id);
+        if(!user){
+            return res.status(400).json({success:false,msg:'user not found'});
+        }
+        const {name , phone } = req.body; 
+        if(name){
+            user.name = name;
+        }
+        if(phone){
+            user.phone = phone;
+        }
+        const updatedUser = await user.save();
+        res.status(200).json({success:true,data:updatedUser}); 
+    } catch (error) {
+        console.log(error.message)
+        res.status(500).json({success:false,msg:'Internal Server Error'})
+    }
+})
 })
 
 
