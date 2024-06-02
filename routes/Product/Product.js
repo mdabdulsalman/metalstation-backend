@@ -140,4 +140,60 @@ async(req,res)=>{
 
 })
 
+// Edit Product :: Admin Access 
+router.put('/edit',
+[
+    body('name', 'Name Should be atleast 5 characters').isLength({min:5}),
+    body('price', 'Price Should not be empty').isNumeric()
+],
+FetchAdmin ,
+upload.array('images', 5),
+async(req,res)=>{
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+        return res.status(401).json({ success:false , msg: "All Fields are Required" })
+    }
+    try {
+
+        let product = await Product.findByIdAndUpdate(req.body.id); 
+
+        if(!product){
+            return res.status(400).json({success:false,msg:"Product is Not Available"})
+        }
+        const {name ,category , price , brand , modelname , type } = req.body ; 
+        if(name){
+            product.name = name;
+        }
+        if(category){
+            product.category =category
+        }
+        if(price){
+            product.price = price
+        }
+        if(req.files[0]){
+            product.img = req.files.map(element => {
+                return element.path 
+            })
+        }
+        if(brand){
+            product.details.brand = brand;
+        }
+        if(modelname){
+            product.details.modelname =modelname 
+        }
+        if(type){
+            product.details.type = type 
+        }
+
+        let newProduct = await product.save(); 
+
+        res.status(200).json({success:true,data:newProduct}); 
+    
+    } catch (error) {
+        console.log(error.message);
+        res.status(500).json({success:false,msg:'Internal Server Error'});
+    }
+
+})
+
 module.exports = router ; 
