@@ -4,12 +4,16 @@ const router = express.Router();
 // importing routers 
 const Auth = require('./auth/index');  
 const Products = require('./Product/index'); 
+const Blogs = require('./Blogs/index'); 
 
 //authentication routes 
 router.use('/auth',Auth); 
 
 //product routes 
 router.use('/products',Products);
+
+// blog product routers 
+router.use('/blogs',Blogs)
 
 
 // base root 
