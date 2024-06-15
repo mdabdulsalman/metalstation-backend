@@ -64,4 +64,119 @@ async(req,res)=>{
         res.status(500).json({success:false,msg:'Internal Server Error'});
     }
 })
+// Edit a Blog :  
+router.put('/edit',
+FetchAdmin, 
+upload.single('image'),
+async(req,res)=>{
+    try {
+        // checking if id exists 
+        const id = req.body.id ;
+        if(!id){
+            return res.status(200).json({success:false,msg:"Id Needed"}); 
+        } 
+        // finding blog with the blog 
+        let blog = await Blogs.findByIdAndUpdate(id); 
+        if(!blog){
+            return res.status(200).json({success:false,msg:"Cannot find a blog"}); 
+        }
+
+        const {title , description } = req.body ; 
+        
+        if(title){
+            blog.title = title ; 
+        }
+        if(description){
+            blog.description = description
+        }
+        if(req.file){
+            blog.img = req.file.path ; 
+        }
+
+        let updatedBlog = await blog.save(); 
+
+        res.status(200).json({success:true,data:updatedBlog}); 
+
+    } catch (error) {
+        console.log(error.message);
+        res.status(500).json({success:false,msg:'Internal Server Error'});
+    }
+})
+// Delete a Blog :  
+router.put('/delete',
+FetchAdmin , 
+async(req,res)=>{
+
+    try {
+        // checking if id exists 
+        const id = req.body.id ;
+        if(!id){
+            return res.status(200).json({success:false,msg:"Id Needed"}); 
+        } 
+        // finding blog with the blog 
+        let blog = await Blogs.findByIdAndUpdate(id);
+        if(!blog){
+            return res.status(200).json({success:false,msg:"cannot find a blog"}); 
+        }
+        blog.isDeleted = true   
+        let newblog = await blog.save(); 
+        res.status(200).json({success:true,data:"blog is deleted"});
+    } catch (error) {
+        console.log(error.message);
+        res.status(500).json({success:false,msg:'Internal Server Error'});
+    }
+})
+
+
+// Delete a Blog :  
+router.delete('/delete',
+FetchAdmin , 
+async(req,res)=>{
+    try {
+        // checking if id exists 
+        const id = req.body.id ;
+        if(!id){
+            return res.status(200).json({success:false,msg:"Id Needed"}); 
+        } 
+
+        // finding blog with the blog 
+        let blog = await Blogs.findByIdAndDelete(id);
+        if(!blog){
+            return res.status(400).json({success:false,msg:"cannot find a blog"}); 
+        }
+        res.status(200).json({success:true,data:"Blog is Deleted"});
+    } catch (error) {
+        console.log(error.message);
+        res.status(500).json({success:false,msg:'Internal Server Error'});
+    }
+})
+// Undo Delete a Blog :  
+router.put('/undo',
+FetchAdmin , 
+async(req,res)=>{
+
+    try {
+        // checking if id exists 
+        const id = req.body.id ;
+        if(!id){
+            return res.status(200).json({success:false,msg:"Id Needed"}); 
+        } 
+
+        // finding blog with the blog 
+        let blog = await Blogs.findByIdAndUpdate(id);
+        if(!blog){
+            return res.status(400).json({success:false,msg:"cannot find a blog"}); 
+        }
+
+        if(!blog.isDeleted){
+            return res.status(400).json({success:false,msg:"Blog is Not Deleted"})
+        }
+        blog.isDeleted = false    
+        let newblog = await blog.save(); 
+        res.status(200).json({success:true,data:"blog is retrived again"});
+    } catch (error) {
+        console.log(error.message);
+        res.status(500).json({success:false,msg:'Internal Server Error'});
+    }
+})
 module.exports = router; 
