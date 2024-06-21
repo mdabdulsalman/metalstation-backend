@@ -5,6 +5,7 @@ const router = express.Router();
 const Auth = require('./auth/index');  
 const Products = require('./Product/index'); 
 const Blogs = require('./Blogs/index'); 
+const Subscribers = require('./Subscribers/index'); 
 
 //authentication routes 
 router.use('/auth',Auth); 
@@ -14,6 +15,9 @@ router.use('/products',Products);
 
 // blog product routers 
 router.use('/blogs',Blogs)
+
+// subscriber routes 
+router.use('/subscribers',Subscribers); 
 
 
 // base root 
