@@ -6,6 +6,7 @@ const Auth = require('./auth/index');
 const Products = require('./Product/index'); 
 const Blogs = require('./Blogs/index'); 
 const Subscribers = require('./Subscribers/index'); 
+const Emails = require('./Emails/index'); 
 
 //authentication routes 
 router.use('/auth',Auth); 
@@ -18,6 +19,9 @@ router.use('/blogs',Blogs)
 
 // subscriber routes 
 router.use('/subscribers',Subscribers); 
+
+// Email - Marketing Routes 
+router.use('/emails',Emails);  
 
 
 // base root 
