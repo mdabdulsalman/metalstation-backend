@@ -108,3 +108,49 @@
 | `password`   | `string` | *if user wants to change the password*. |
 
 --- 
+### Blog : : Routes  
+####  Add A Blog 
+
+```http
+  POST /blogs/add
+```
+
+| Parameter | Type     | Description                       |
+| :-------- | :------- | :-------------------------------- |
+| `adminToken`   | `string` | **Required**. Header parameter|
+| `title`   | `string` | **Required** |
+| `description`   | `string` | **Required**. |
+| `image`   | `file` | **Required**. |
+
+####  Get All Blogs 
+
+```http
+  GET /blogs/getall
+```
+
+####  Edit a Blog 
+
+```http
+  PUT /blogs/edit
+```
+
+| Parameter | Type     | Description                       |
+| :-------- | :------- | :-------------------------------- |
+| `adminToken`   | `string` | **Required**. Header parameter|
+| `id`   | `string` | object id of Blog |
+| `title`   | `string` | if want to edit |
+| `description`   | `string` | if want to edit |
+| `image`   | `file` | if want to edit |
+
+####  Delete a Blog 
+
+```http
+  DELETE /blogs/delete
+```
+
+| Parameter | Type     | Description                       |
+| :-------- | :------- | :-------------------------------- |
+| `adminToken`   | `string` | **Required**. Header parameter|
+| `id`   | `string` | **Required**. Object id of blog |
+
+---
