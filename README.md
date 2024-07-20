@@ -154,3 +154,41 @@
 | `id`   | `string` | **Required**. Object id of blog |
 
 ---
+### Marketing : : Emails 
+
+#### Send Emails 
+```http
+  POST /emails/send
+```
+
+| Parameter | Type     | Description                       |
+| :-------- | :------- | :-------------------------------- |
+| `adminToken`   | `string` | **Required**. Header parameter|
+| `subject`   | `string` | **Required**. Subject of email |
+| `text`   | `string` | **Required**. text of email |
+| `emailids`   | `Array` | **Required**. Array of emails |
+
+---
+### WishList of Users : : Routes  
+
+#### Add to WishList 
+```http
+  POST /wishlist/add 
+```
+
+| Parameter | Type     | Description                       |
+| :-------- | :------- | :-------------------------------- |
+| `authToken`   | `string` | **Required**. Header parameter|
+| `productid`   | `string` | **Required**. Object id of product |
+
+#### Delete from WishList 
+```http
+  DELETE /wishlist/delete 
+```
+
+| Parameter | Type     | Description                       |
+| :-------- | :------- | :-------------------------------- |
+| `authToken`   | `string` | **Required**. Header parameter|
+| `productid`   | `string` | **Required**. Object id of product |
+
+---
