@@ -192,3 +192,24 @@
 | `productid`   | `string` | **Required**. Object id of product |
 
 ---
+### Subcriber  : : Routes  
+
+#### Subscribe to Mails  
+```http
+  POST /subscribers/subscribe/${id} 
+```
+
+| Parameter | Type     | Description                       |
+| :-------- | :------- | :-------------------------------- |
+| `id`   | `param` | **Required**. User Object id (in params)|
+
+#### Unsubscriber to Mails 
+```http
+  DELETE /unsubscribe/${id}
+```
+
+| Parameter | Type     | Description                       |
+| :-------- | :------- | :-------------------------------- |
+| `id`   | `param` | **Required**. User object id (in params) |
+
+---
