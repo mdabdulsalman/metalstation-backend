@@ -213,3 +213,31 @@
 | `id`   | `param` | **Required**. User object id (in params) |
 
 ---
+### SELL  : : Routes  
+
+#### Sell A Product / Metal  
+```http
+  POST /sell/sell  
+```
+
+| Parameter | Type     | Description                       |
+| :-------- | :------- | :-------------------------------- |
+| `email`   | `string` | **Required**.|
+| `fullName`   | `string` | **Required**.|
+| `phone`   | `string` | **Required**.|
+| `type`   | `string` | **Required**. (automobile , metal) |
+| `vechileNumber`   | `string` | **Required**. if type is automobile  |
+| `VechileName`   | `string` | **Required**. if type is automobile  |
+| `weight`   | `` | **Required**. if type is metal  |
+| `metalType`   | `string` | **Required**. if type is metal  |
+
+#### GET ALL SELL  products 
+```http
+  GET /sell/getsell  
+```
+
+| Parameter | Type     | Description                       |
+| :-------- | :------- | :-------------------------------- |
+| `adminToken`   | `string` | **Required**. Header Parameter|
+
+---
